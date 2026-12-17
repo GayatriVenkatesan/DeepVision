@@ -1,0 +1,46 @@
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Testing and temporary files
+.pytest_cache/
+.mypy_cache/
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Datasets (avoid uploading large datasets)
+datasets/
+data/
+# Datasets
+dataset/
+dataset_review/
+dataset_v2/
+raw_dataset/
+test_dataset/
+test_images/
+
+# Large archive
+archive.zip
+
+# Model checkpoints (we will select the final model later)
+*.pth
+!animal_cnn_v2_best_accuracy.pth
+
+# Python cache
+__pycache__/
