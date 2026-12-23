@@ -1,0 +1,78 @@
+/* theme.css — import AFTER App.css. Adds: animal-coloured accent, liquid glass, new fonts. */
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap");
+
+/* The accent fades smoothly from one animal's colour to the next */
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #c7e38f; }
+
+:root {
+  --sans: "Plus Jakarta Sans", sans-serif;
+  --serif: "Plus Jakarta Sans", sans-serif;   /* headings now use the sans */
+  --mono: "JetBrains Mono", monospace;
+  --accent-soft: color-mix(in srgb, var(--accent) 15%, transparent);
+  --accent-glow: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.experience { transition: --accent 1.8s ease; --accent-soft: color-mix(in srgb, var(--accent) 15%, transparent); --accent-glow: color-mix(in srgb, var(--accent) 35%, transparent); }
+
+/* Headings: light weight, italic accent word, as in the reference */
+.editorial-content h1, .upload-header h2, .monitoring-heading h1 { font-weight: 400; letter-spacing: -0.03em; }
+.editorial-content h1 { font-size: clamp(54px, 5.4vw, 88px); letter-spacing: -0.045em; line-height: 1.02; }
+.editorial-content h1 em, .upload-header h2 em, .monitoring-heading h1 em { font-style: italic; font-weight: 400; }
+.metric-card > strong, .performance-card strong { font-family: var(--sans); font-weight: 300; }
+.upload-content h3, .result-panel h3, .chart-panel h3 { font-family: var(--sans); font-weight: 500; }
+
+/* Larger, readable small text (the old 7-9px labels were too small) */
+.experiment-label, .eyebrow, .section-number, .unit-label, .version-label, .result-label,
+.process-step, .bottom-footer, .file-requirements, .rail-heading { font-size: 11px; letter-spacing: 0.14em; }
+.nav-button { font-size: 14px; display: inline-flex; align-items: center; gap: 8px; }
+.inference-status { font-size: 13px; }
+.hero-description { font-size: 16px; }
+.upload-content p { font-size: 14px; }
+.model-information span { font-size: 11px; }
+.model-information strong { font-size: 15px; display: block; margin-top: 2px; }
+.model-information > div { flex-direction: row; align-items: center; gap: 12px; }
+.model-information svg { color: var(--accent); flex: none; }
+.identify-button, .metric-card-top, .performance-card > span { font-size: 12px; }
+.metric-card small { display: block; margin-top: 6px; font-size: 12px; color: var(--text-muted); }
+
+/* Glass: lighter and clearer, more like the reference */
+:root { --glass-border: rgba(255,255,255,.34); }
+.glass-panel, .upload-section {
+  background: linear-gradient(135deg, rgba(255,255,255,.24), rgba(255,255,255,.04) 45%, rgba(255,255,255,.10)), rgba(18,26,20,.22);
+  border-color: rgba(255,255,255,.38);
+  backdrop-filter: blur(22px) saturate(170%) brightness(1.05);
+  -webkit-backdrop-filter: blur(22px) saturate(170%) brightness(1.05);
+}
+.glass-pill { padding: 9px 18px; border-radius: 99px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.3); }
+.upload-section { border-radius: 32px; }
+.topbar { border-radius: 24px; }
+
+/* Everything that was hard-coded teal now follows --accent */
+.brand-symbol, .brand svg, .eyebrow, .rail-number, .unit-label, .result-label, .process-number, .live-indicator { color: var(--accent); }
+.eyebrow > span { background: var(--accent); }
+.nav-button.active { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 55%, #fff), var(--accent)); color: #10170f; box-shadow: 0 0 20px var(--accent-glow), inset 0 1px 1px rgba(255,255,255,.8); }
+.status-dot { background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+.explore-button { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 55%, #fff), var(--accent)); color: #10170f; box-shadow: 0 10px 35px var(--accent-glow), inset 0 1px 2px rgba(255,255,255,.8); }
+.identify-button { background: linear-gradient(110deg, color-mix(in srgb, var(--accent) 55%, transparent), color-mix(in srgb, var(--accent) 30%, transparent)); color: #fff; border-color: color-mix(in srgb, var(--accent) 60%, #fff); }
+.identify-button:hover:not(:disabled) { background: linear-gradient(110deg, color-mix(in srgb, var(--accent) 80%, #fff), var(--accent)); color: #10170f; }
+.corner, .browse-button, .upload-icon, .confidence-row strong, .performance-card small, .metric-card-top span:last-child { color: var(--accent); border-color: var(--accent); }
+.upload-frame:hover, .upload-frame.dragging { border-color: var(--accent); background: linear-gradient(135deg, rgba(255,255,255,.25), rgba(255,255,255,.08)), var(--accent-soft); }
+.result-panel { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: var(--accent-soft); }
+.confidence-fill { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 70%, #000), color-mix(in srgb, var(--accent) 60%, #fff)); }
+.low-confidence { margin-top: 12px; font-size: 13px; color: #ffd9a0; }
+
+/* Species rail: a vertical timeline with horizontal names */
+.main-content { grid-template-columns: 170px minmax(300px, 1fr) minmax(460px, 1.08fr); }
+.species-rail { width: 100%; height: auto; min-height: 390px; align-items: flex-start; padding: 22px 22px; border-radius: 28px; gap: 18px; }
+.rail-list { list-style: none; position: relative; display: flex; flex-direction: column; gap: 30px; margin: 6px 0 0 4px; padding-left: 22px; }
+.rail-list::before { content: ""; position: absolute; left: 3px; top: 6px; bottom: 6px; width: 1px; background: var(--accent); opacity: .6; }
+.rail-item { position: relative; flex-direction: column; align-items: flex-start; gap: 2px; opacity: .75; }
+.rail-item.current { opacity: 1; }
+.rail-item .rail-dot { position: absolute; left: -23px; top: 3px; width: 9px; height: 9px; }
+.rail-item.current .rail-dot { box-shadow: 0 0 0 4px var(--accent-soft), 0 0 14px var(--accent); }
+.rail-number { font-size: 11px; }
+.rail-name { writing-mode: horizontal-tb; transform: none; font-family: var(--sans); font-size: 14px; letter-spacing: 0; }
+.rail-footer { writing-mode: horizontal-tb; transform: none; margin-top: auto; font-size: 13px; color: var(--text-secondary); }
+.rail-footer strong { display: block; font-size: 15px; color: #fff; }
+
+@media (max-width: 1100px) { .main-content { grid-template-columns: 140px 1fr 1fr; } }
+@media (max-width: 760px) { .species-rail { display: none; } .nav-button { font-size: 13px; } }

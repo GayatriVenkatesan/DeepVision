@@ -23,7 +23,6 @@ const initialMetrics = {
 
 function App() {
   const [activeView, setActiveView] = useState("classification");
-
   const [selectedFile, setSelectedFile] = useState(null);
   const [preview, setPreview] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -40,7 +39,7 @@ function App() {
   useEffect(() => {
     if (!selectedFile) {
       setPreview(null);
-      return;
+      return undefined;
     }
 
     const objectURL = URL.createObjectURL(selectedFile);
@@ -49,17 +48,15 @@ function App() {
     return () => URL.revokeObjectURL(objectURL);
   }, [selectedFile]);
 
-  // Fetch live scheduler metrics only on the monitoring page.
+  // Fetch live scheduler metrics only while the monitoring page is open.
   useEffect(() => {
-    if (activeView !== "monitoring") return;
+    if (activeView !== "monitoring") return undefined;
 
     let isActive = true;
 
     const fetchMetrics = async () => {
       try {
-        const response = await fetch(
-          `${API_BASE}/monitoring/metrics`
-        );
+        const response = await fetch(`${API_BASE}/monitoring/metrics`);
 
         if (!response.ok) {
           throw new Error("Unable to retrieve monitoring metrics.");
@@ -68,10 +65,13 @@ function App() {
         const data = await response.json();
 
         if (isActive) {
-          setMetrics(data);
+          setMetrics({
+  ...initialMetrics,
+  ...data,
+});
           setMonitorError("");
         }
-      } catch (err) {
+      } catch {
         if (isActive) {
           setMonitorError(
             "Cannot connect to the inference monitoring API."
@@ -144,11 +144,15 @@ function App() {
 
       const data = await response.json();
 
-      if (!response.ok) {
-        throw new Error(data.detail || "Classification failed.");
-      }
+if (!response.ok) {
+  throw new Error(data.detail || "Classification failed.");
+}
 
-      setResult(data.prediction);
+if (!data.prediction) {
+  throw new Error("Prediction data is missing from the API response.");
+}
+
+setResult(data.prediction);
     } catch (err) {
       setError(
         err.message || "Unable to connect to the classification server."
@@ -168,9 +172,12 @@ function App() {
     }
   };
 
-  const confidence = result
-    ? Math.min(100, Math.max(0, Number(result.confidence) || 0))
-    : 0;
+  const rawConfidence = Number(result?.confidence ?? 0);
+
+const confidence = Math.min(
+  100,
+  Math.max(0, rawConfidence <= 1 ? rawConfidence * 100 : rawConfidence)
+);
 
   const requestCards = [
     {
@@ -265,15 +272,20 @@ function App() {
   return (
     <div className="experience">
 
-      {/* ORIGINAL MOVING ANIMAL BACKGROUND */}
+      {/* ANIMATED ANIMAL BACKGROUND */}
 
-      <div className="ambient-background" aria-hidden="true">
-        <div className="animal-scene scene-bird" />
-        <div className="animal-scene scene-cat" />
-        <div className="animal-scene scene-dog" />
-        <div className="animal-scene scene-fish" />
-        <div className="background-shade" />
-      </div>
+<div className="ambient-background" aria-hidden="true">
+
+  <div className="animal-scene scene-cat" />
+  <div className="animal-scene scene-cheetah" />
+  <div className="animal-scene scene-chimpanzee" />
+  <div className="animal-scene scene-crow" />
+  <div className="animal-scene scene-dog" />
+  <div className="animal-scene scene-fish" />
+
+  <div className="background-shade" />
+
+</div>
 
       {/* TOP NAVIGATION */}
 
@@ -291,12 +303,12 @@ function App() {
           </span>
 
           <span className="identity-name">
-            WILDLIFE<span> / </span>LAB
+            DeepVision
           </span>
         </a>
 
         <div className="top-center">
-          <span>EXPERIMENT NO. 004</span>
+          <span>EXPERIMENT 004</span>
           <span className="top-divider">/</span>
           <span>VISUAL RECOGNITION</span>
         </div>
@@ -306,14 +318,14 @@ function App() {
             className={activeView === "classification" ? "active" : ""}
             onClick={() => setActiveView("classification")}
           >
-            CLASSIFICATION
+            ◉ &nbsp; CLASSIFICATION
           </button>
 
           <button
             className={activeView === "monitoring" ? "active" : ""}
             onClick={() => setActiveView("monitoring")}
           >
-            MONITORING
+            Ⅱ &nbsp; MONITORING
           </button>
         </nav>
 
@@ -347,7 +359,7 @@ function App() {
                 </div>
               ))}
 
-              <span className="rail-bottom">04 TYPES</span>
+              <span className="rail-bottom">04 SPECIES</span>
 
             </aside>
 
@@ -361,10 +373,6 @@ function App() {
               </div>
 
               <div className="editorial-heading">
-
-                <span className="heading-number">
-                  01 / IDENTIFY
-                </span>
 
                 <h1>
                   See beyond
@@ -381,16 +389,13 @@ function App() {
               </p>
 
               <div className="editorial-bottom">
+
                 <span>FOUR SPECIES. ONE MODEL.</span>
 
                 <a href="#scanner">
-                  START EXPLORING <span>↗</span>
+                  Start Exploring <span>↗</span>
                 </a>
-              </div>
 
-              <div className="editorial-coordinate">
-                <span>FIG. 001</span>
-                <span>ANIMAL RECOGNITION SYSTEM</span>
               </div>
 
             </section>
@@ -403,7 +408,7 @@ function App() {
 
                 <div>
                   <span className="scanner-overline">
-                    OPTICAL RECOGNITION UNIT
+                    ◉ &nbsp; OPTICAL RECOGNITION UNIT
                   </span>
 
                   <h2>
@@ -411,7 +416,9 @@ function App() {
                   </h2>
                 </div>
 
-                <div className="scanner-version">VR / 01.0</div>
+                <div className="scanner-version">
+                  VR / 01.0
+                </div>
 
               </div>
 
@@ -454,10 +461,8 @@ function App() {
 
                   <label className="scan-upload">
 
-                    <div className="scan-reticle">
-                      <span className="reticle-horizontal"></span>
-                      <span className="reticle-vertical"></span>
-                      <span className="reticle-center"></span>
+                    <div className="upload-icon">
+                      ⇧
                     </div>
 
                     <span className="upload-main-text">
@@ -524,7 +529,7 @@ function App() {
                 <span>
                   {loading
                     ? "PROCESSING IMAGE"
-                    : "INITIATE IDENTIFICATION"}
+                    : "Initiate Identification"}
                 </span>
 
                 <span className="identify-arrow">
@@ -867,8 +872,8 @@ function App() {
       {/* FOOTER */}
 
       <footer className="bottom-footer">
-        <span>WILDLIFE SIGNAL LAB</span>
-        <span>COMPUTER VISION / CNN</span>
+        <span>DEEPVISION LAB</span>
+        <span>ANIMAL RECOGNITION SYSTEM</span>
         <span>© 2026</span>
       </footer>
 
